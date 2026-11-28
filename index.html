@@ -1,0 +1,724 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Frans flashcards</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{
+  --bg:#f5f3ee; --surface:#ffffff; --surface2:#f0eee8; --ink:#1c2230; --muted:#636b7a; --line:#e2dfd6;
+  --accent:#2f5bd3; --accent-ink:#ffffff; --accent-bg:#e8eefc;
+  --good:#1d8657; --good-bg:#e3f4ec; --bad:#cc4137; --bad-bg:#fbe9e7; --warn:#a86a00; --warn-bg:#fdf1d8;
+  --shadow:0 1px 2px rgba(20,25,40,.06),0 8px 24px rgba(20,25,40,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#13151a; --surface:#1d2028; --surface2:#252933; --ink:#eceef3; --muted:#9aa1ae; --line:#2f333d;
+    --accent:#7d9bff; --accent-ink:#0e1430; --accent-bg:#232c48;
+    --good:#4cc38a; --good-bg:#17322a; --bad:#ff7d72; --bad-bg:#3a1f1d; --warn:#f0b54a; --warn-bg:#3a2e15;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#13151a; --surface:#1d2028; --surface2:#252933; --ink:#eceef3; --muted:#9aa1ae; --line:#2f333d;
+  --accent:#7d9bff; --accent-ink:#0e1430; --accent-bg:#232c48;
+  --good:#4cc38a; --good-bg:#17322a; --bad:#ff7d72; --bad-bg:#3a1f1d; --warn:#f0b54a; --warn-bg:#3a2e15;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:580px;margin:0 auto;padding-block:16px calc(110px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(10,12,20,.5);display:grid;place-items:center;padding:16px}
+.mbox{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:18px;width:100%;max-width:360px;box-shadow:var(--shadow)}
+.mbox p{margin:0 0 16px;font-size:17px}
+.mbox .row{justify-content:flex-end}
+[hidden]{display:none!important}
+
+/* ---------- start ---------- */
+.hero{padding:8px 0 4px}
+.hero h1{margin:0;font-size:28px;letter-spacing:-.02em}
+.hero h1 span{color:var(--accent)}
+.hero p{margin:4px 0 0;color:var(--muted)}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:16px;box-shadow:var(--shadow)}
+.box h2{margin:0 0 10px;font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:650}
+.resume{background:var(--accent-bg);border-color:transparent}
+.resume p{margin:0 0 12px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.group{margin-top:14px}
+.group:first-of-type{margin-top:0}
+.ghead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.ghead b{font-size:15px}
+.link{background:none;border:0;padding:4px 0;color:var(--accent);font-size:14px;font-weight:600}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (max-width:420px){.chips{grid-template-columns:1fr}}
+.chip{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);cursor:pointer;user-select:none;min-height:48px}
+.chip input{position:absolute;opacity:0;pointer-events:none}
+.chip .tick{flex:none;width:22px;height:22px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;font-size:14px;color:transparent}
+.chip .lbl{flex:1;line-height:1.25}
+.chip .cnt{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.chip:has(input:checked){border-color:var(--accent);background:var(--accent-bg)}
+.chip:has(input:checked) .tick{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.chip:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.seg{display:flex;background:var(--surface2);border-radius:12px;padding:4px;gap:4px}
+.seg label{flex:1;text-align:center;padding:10px 6px;border-radius:9px;cursor:pointer;font-weight:600;font-size:15px;color:var(--muted);user-select:none;min-height:44px;display:grid;place-items:center}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.seg label:has(input:focus-visible){outline:2px solid var(--accent)}
+.opt + .opt{margin-top:14px}
+.opt .olbl{font-weight:600;margin-bottom:6px;display:block}
+.hist{list-style:none;margin:0;padding:0}
+.hist li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.hist li:first-child{border-top:0}
+.hist .hl{color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis}
+.hist .hr{font-weight:650;white-space:nowrap;font-variant-numeric:tabular-nums}
+.foot{text-align:center;margin-top:20px}
+.foot .link{color:var(--muted);font-weight:500}
+
+/* ---------- buttons ---------- */
+.btn{border:0;border-radius:14px;padding:14px 18px;font-weight:700;font-size:17px;min-height:52px;background:var(--surface2);color:var(--ink);transition:transform .08s,filter .15s}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn.good{background:var(--good);color:#fff}
+.btn.bad{background:var(--bad);color:#fff}
+.btn.full{width:100%}
+.btn.small{min-height:40px;padding:8px 14px;font-size:15px;border-radius:11px}
+.btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.dock{position:fixed;left:0;right:0;bottom:0;padding-block:12px calc(12px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));background:linear-gradient(to top,var(--bg) 70%,transparent)}
+.dock .in{max-width:580px;margin:0 auto;display:flex;gap:10px}
+.dock .in > *{flex:1}
+
+/* ---------- oefenen ---------- */
+.bar{display:flex;align-items:center;gap:12px}
+.bar .stop{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:8px 12px;font-weight:600;font-size:14px;min-height:40px}
+.bar .prog{flex:1}
+.ptxt{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-bottom:6px;font-variant-numeric:tabular-nums}
+.ptxt b{color:var(--ink)}
+.track{height:8px;background:var(--surface2);border-radius:99px;overflow:hidden}
+.track i{display:block;height:100%;background:var(--good);border-radius:99px;transition:width .35s}
+.stats{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.pill{font-size:13px;padding:4px 10px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-variant-numeric:tabular-nums}
+.pill.g{color:var(--good)} .pill.r{color:var(--bad)}
+
+.card{perspective:1400px;margin-top:16px;outline:none}
+.card .inner{display:grid;transition:transform .45s cubic-bezier(.3,.7,.3,1);transform-style:preserve-3d}
+.card.flipped .inner{transform:rotateY(180deg)}
+.card.noanim .inner{transition:none}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);min-height:270px;padding:18px 18px 20px;display:flex;flex-direction:column}
+.back{transform:rotateY(180deg)}
+.card:not(.flipped) .back,.card.flipped .front{pointer-events:none}
+.card.canflip .front{cursor:pointer}
+.ftop{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:28px}
+.tag{font-size:12.5px;font-weight:650;color:var(--muted);background:var(--surface2);padding:4px 9px;border-radius:99px}
+.again{font-size:12.5px;font-weight:700;color:var(--warn);background:var(--warn-bg);padding:4px 9px;border-radius:99px}
+.fmid{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:14px 0 6px;gap:6px}
+.ask{font-size:14px;color:var(--muted)}
+.word{font-size:clamp(24px,6.5vw,34px);font-weight:700;letter-spacing:-.01em;line-height:1.2;overflow-wrap:anywhere}
+.word.long{font-size:clamp(20px,5vw,25px);font-weight:650}
+.q{font-size:15px;color:var(--muted);overflow-wrap:anywhere}
+.hint{font-size:13px;color:var(--muted);text-align:center}
+.say{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:6px 12px;font-size:14px;font-weight:600;color:var(--accent);min-height:36px}
+.say svg{width:16px;height:16px}
+.info{margin-top:12px;width:100%;border-top:1px dashed var(--line);padding-top:12px;font-size:14.5px}
+.info .typ{color:var(--muted);margin-bottom:6px}
+.conj{display:grid;grid-template-columns:1fr 1fr;gap:2px 18px;text-align:left;max-width:340px;margin:0 auto}
+.conj span{white-space:nowrap}
+.fb{margin-top:4px;padding:8px 12px;border-radius:10px;font-weight:650;font-size:15px}
+.fb.ok{background:var(--good-bg);color:var(--good)}
+.fb.no{background:var(--bad-bg);color:var(--bad)}
+.fb.near{background:var(--warn-bg);color:var(--warn)}
+.fb small{display:block;font-weight:500;color:var(--ink);opacity:.85;margin-top:2px}
+
+.typebox{margin-top:14px}
+.typebox input{width:100%;padding:14px 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);font-size:18px;min-height:54px}
+.typebox input:focus{outline:none;border-color:var(--accent)}
+.accents{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.accents button{border:1px solid var(--line);background:var(--surface);border-radius:9px;min-width:38px;height:38px;font-size:17px}
+.override{display:block;margin:10px auto 0}
+.keys{display:none;text-align:center;color:var(--muted);font-size:13px;margin-top:14px}
+@media (hover:hover) and (pointer:fine){.keys{display:block}}
+kbd{font:inherit;font-size:12px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--surface)}
+
+.enter{animation:enter .3s ease-out}
+@keyframes enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* ---------- einde ---------- */
+.score{display:flex;align-items:center;gap:18px}
+.ring{--p:0;flex:none;width:112px;height:112px;border-radius:50%;background:conic-gradient(var(--good) calc(var(--p)*1%),var(--surface2) 0);display:grid;place-items:center}
+.ring b{width:86px;height:86px;border-radius:50%;background:var(--surface);display:grid;place-items:center;font-size:26px;font-variant-numeric:tabular-nums}
+.score h2{margin:0;font-size:22px;text-transform:none;letter-spacing:0;color:var(--ink)}
+.score p{margin:4px 0 0;color:var(--muted)}
+.hard{list-style:none;margin:0;padding:0}
+.hard li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 0;border-top:1px solid var(--line)}
+.hard li:first-child{border-top:0}
+.hard .nl{color:var(--muted);font-size:14px}
+.hard .fr{font-weight:650}
+.hard .x{grid-row:1/3;grid-column:2;align-self:center;color:var(--bad);font-weight:700;font-size:14px}
+.empty{color:var(--muted);margin:0}
+
+@media (prefers-reduced-motion:reduce){
+  .card .inner,.track i{transition:none}
+  .enter,.shake{animation:none}
+}
+</style>
+</head>
+<body>
+
+<div class="modal" id="modal" hidden>
+  <div class="mbox" role="dialog" aria-modal="true" aria-labelledby="m-txt">
+    <p id="m-txt"></p>
+    <div class="row"><button class="btn small" id="m-no">Annuleren</button><button class="btn small bad" id="m-yes">Ja</button></div>
+  </div>
+</div>
+<div class="wrap">
+
+  <!-- START -->
+  <section id="s-start">
+    <div class="hero">
+      <h1>Frans <span>flashcards</span></h1>
+      <p>Woordenschat en werkwoorden voor het examen</p>
+    </div>
+
+    <div class="box resume" id="resume" hidden>
+      <p id="resume-txt"></p>
+      <div class="row">
+        <button class="btn primary small" id="b-resume">Verdergaan</button>
+        <button class="btn small" id="b-drop">Ronde wissen</button>
+      </div>
+    </div>
+
+    <div class="box">
+      <h2>Wat wil je oefenen?</h2>
+      <div id="themes"></div>
+    </div>
+
+    <div class="box">
+      <h2>Instellingen</h2>
+      <div class="opt">
+        <span class="olbl">Richting</span>
+        <div class="seg" id="o-dir">
+          <label><input type="radio" name="dir" value="nf">NL → FR</label>
+          <label><input type="radio" name="dir" value="fn">FR → NL</label>
+          <label><input type="radio" name="dir" value="mix">Gemengd</label>
+        </div>
+      </div>
+      <div class="opt">
+        <span class="olbl">Manier</span>
+        <div class="seg" id="o-mode">
+          <label><input type="radio" name="mode" value="flip">Omdraaien</label>
+          <label><input type="radio" name="mode" value="type">Intypen</label>
+        </div>
+      </div>
+      <div class="opt">
+        <span class="olbl">Aantal kaartjes per ronde</span>
+        <div class="seg" id="o-lim">
+          <label><input type="radio" name="lim" value="0">Alle</label>
+          <label><input type="radio" name="lim" value="20">20</label>
+          <label><input type="radio" name="lim" value="40">40</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="box" id="histbox" hidden>
+      <h2>Vorige rondes</h2>
+      <ul class="hist" id="hist"></ul>
+    </div>
+
+    <div class="foot"><button class="link" id="b-reset">Alle voortgang wissen</button></div>
+
+    <div class="dock"><div class="in"><button class="btn primary" id="b-start" disabled>Kies een thema</button></div></div>
+  </section>
+
+  <!-- OEFENEN -->
+  <section id="s-play" hidden>
+    <div class="bar">
+      <button class="stop" id="b-stop" aria-label="Stoppen en later verdergaan">✕ Stop</button>
+      <div class="prog">
+        <div class="ptxt"><span><b id="p-done">0</b> / <span id="p-tot">0</span> gekend</span><span id="p-left"></span></div>
+        <div class="track"><i id="p-bar" style="width:0"></i></div>
+      </div>
+    </div>
+    <div class="stats">
+      <span class="pill g" id="st-first">✓ 0 in één keer</span>
+      <span class="pill r" id="st-wrong">✗ 0 fout</span>
+    </div>
+
+    <div class="card" id="card" tabindex="-1">
+      <div class="inner">
+        <div class="face front">
+          <div class="ftop"><span class="tag" id="f-tag"></span><span class="again" id="f-again" hidden>Komt terug</span></div>
+          <div class="fmid">
+            <div class="ask" id="f-ask"></div>
+            <div class="word" id="f-word"></div>
+            <div id="f-say"></div>
+          </div>
+          <div class="hint" id="f-hint">Tik om om te draaien</div>
+        </div>
+        <div class="face back">
+          <div class="ftop"><span class="tag" id="b-tag"></span></div>
+          <div class="fmid">
+            <div class="q" id="b-q"></div>
+            <div class="word" id="b-word"></div>
+            <div id="b-say"></div>
+            <div id="b-fb"></div>
+            <div class="info" id="b-info" hidden></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <form class="typebox" id="typebox" hidden autocomplete="off">
+      <input id="t-in" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="Typ je antwoord">
+      <div class="accents" id="accents"></div>
+    </form>
+
+    <div class="keys" id="keys"></div>
+
+    <div class="dock"><div class="in" id="acts"></div></div>
+  </section>
+
+  <!-- EINDE -->
+  <section id="s-end" hidden>
+    <div class="box">
+      <div class="score">
+        <div class="ring" id="e-ring"><b id="e-pct"></b></div>
+        <div>
+          <h2 id="e-msg"></h2>
+          <p id="e-sub"></p>
+        </div>
+      </div>
+    </div>
+    <div class="box">
+      <h2 id="e-hardh">Deze waren moeilijk</h2>
+      <ul class="hard" id="e-hard"></ul>
+    </div>
+    <div class="dock"><div class="in" id="e-acts"></div></div>
+  </section>
+
+</div>
+
+<script>
+const DATA = {"themes":[{"id":"kle","label":"Kleding","group":"Woordenschat Trajet 1"},{"id":"acc","label":"Accessoires","group":"Woordenschat Trajet 1"},{"id":"kl","label":"Kleuren","group":"Woordenschat Trajet 1"},{"id":"win","label":"Winkel & recensie","group":"Woordenschat Trajet 1"},{"id":"sch","label":"Schoolgerief","group":"Woordenschat in de klas"},{"id":"irr","label":"Onregelmatige werkwoorden","group":"Werkwoorden"},{"id":"reg","label":"Regelmatige werkwoorden","group":"Werkwoorden"},{"id":"zpr","label":"Jezelf voorstellen & in de klas","group":"Zinnen"},{"id":"zwi","label":"In de winkel & aanbevelen","group":"Zinnen"},{"id":"zad","label":"Adjectieven vertalen","group":"Zinnen"}],"cards":[{"id":"v0","th":"kle","nl":"de kledingstukken","fr":"les vêtements","alt":[]},{"id":"v1","th":"kle","nl":"de boxershort","fr":"le caleçon","alt":[]},{"id":"v2","th":"kle","nl":"de sokken","fr":"les chaussettes","alt":[]},{"id":"v3","th":"kle","nl":"de onderbroek (slip)","fr":"le slip","alt":[]},{"id":"v4","th":"kle","nl":"het kostuum","fr":"le costume","alt":[]},{"id":"v5","th":"kle","nl":"de jeans","fr":"le jean","alt":[]},{"id":"v6","th":"kle","nl":"de rok","fr":"la jupe","alt":[]},{"id":"v7","th":"kle","nl":"de lange broek","fr":"le pantalon","alt":[]},{"id":"v8","th":"kle","nl":"de short","fr":"le short","alt":[]},{"id":"v9","th":"kle","nl":"het kleedje","fr":"la robe","alt":[]},{"id":"v10","th":"kle","nl":"de trui","fr":"le pull","alt":[]},{"id":"v11","th":"kle","nl":"het hemd","fr":"la chemise","alt":[]},{"id":"v12","th":"kle","nl":"het T-shirt","fr":"le t-shirt","alt":["le tee-shirt"]},{"id":"v13","th":"kle","nl":"de mantel","fr":"le manteau","alt":[]},{"id":"v14","th":"kle","nl":"de jas, het vest","fr":"la veste","alt":[]},{"id":"v15","th":"kle","nl":"de sneakers","fr":"les baskets","alt":[]},{"id":"v16","th":"kle","nl":"de laarzen","fr":"les bottes","alt":[]},{"id":"v17","th":"kle","nl":"de schoenen","fr":"les chaussures","alt":[]},{"id":"v18","th":"kle","nl":"de sandalen","fr":"les sandales","alt":[]},{"id":"v19","th":"acc","nl":"de accessoires","fr":"les accessoires","alt":[]},{"id":"v20","th":"acc","nl":"de muts","fr":"le bonnet","alt":[]},{"id":"v21","th":"acc","nl":"de oorbellen","fr":"les boucles d'oreille","alt":[]},{"id":"v22","th":"acc","nl":"de pet","fr":"la casquette","alt":[]},{"id":"v23","th":"acc","nl":"de riem","fr":"la ceinture","alt":[]},{"id":"v24","th":"acc","nl":"de halsketting","fr":"le collier","alt":[]},{"id":"v25","th":"acc","nl":"de sjaal","fr":"l'écharpe","alt":[]},{"id":"v26","th":"acc","nl":"de handschoenen","fr":"les gants","alt":[]},{"id":"v27","th":"acc","nl":"de zonnebril","fr":"les lunettes de soleil","alt":[]},{"id":"v28","th":"kl","nl":"wit (m / v)","fr":"blanc, blanche","alt":["blanc","blanc blanche","blanc/blanche"]},{"id":"v29","th":"kl","nl":"blauw","fr":"bleu","alt":["bleue","bleu(e)"]},{"id":"v30","th":"kl","nl":"bruin","fr":"brun","alt":["brune","brun(e)"]},{"id":"v31","th":"kl","nl":"grijs","fr":"gris","alt":["grise","gris(e)"]},{"id":"v32","th":"kl","nl":"geel","fr":"jaune","alt":[]},{"id":"v33","th":"kl","nl":"paars, lila","fr":"mauve","alt":[]},{"id":"v34","th":"kl","nl":"zwart","fr":"noir","alt":["noire","noir(e)"]},{"id":"v35","th":"kl","nl":"oranje","fr":"orange","alt":[]},{"id":"v36","th":"kl","nl":"roze","fr":"rose","alt":[]},{"id":"v37","th":"kl","nl":"rood","fr":"rouge","alt":[]},{"id":"v38","th":"kl","nl":"groen","fr":"vert","alt":["verte","vert(e)"]},{"id":"v39","th":"win","nl":"het artikel, het product","fr":"l'article","alt":[]},{"id":"v40","th":"win","nl":"de mening","fr":"l'avis","alt":[]},{"id":"v41","th":"win","nl":"het model","fr":"le modèle","alt":[]},{"id":"v42","th":"win","nl":"de kleur","fr":"la couleur","alt":[]},{"id":"v43","th":"win","nl":"de kritiek, de recensie","fr":"la critique","alt":[]},{"id":"v44","th":"win","nl":"comfortabel","fr":"confortable","alt":[]},{"id":"v45","th":"win","nl":"tof","fr":"chouette","alt":[]},{"id":"v46","th":"win","nl":"licht (van kleur)","fr":"clair","alt":["claire","clair(e)"]},{"id":"v47","th":"win","nl":"donker (van kleur)","fr":"foncé","alt":["foncée","foncé(e)"]},{"id":"v48","th":"win","nl":"origineel","fr":"original","alt":["originale","original(e)"]},{"id":"v49","th":"win","nl":"sportief (m / v)","fr":"sportif, sportive","alt":["sportif","sportif sportive","sportif/sportive"]},{"id":"v50","th":"win","nl":"(schoen)maat hebben: 'Ik heb maat 39.'","fr":"chausser du","alt":["je chausse du 39"]},{"id":"v51","th":"win","nl":"passen (kleren)","fr":"essayer","alt":[]},{"id":"v52","th":"win","nl":"schoenmaat hebben (met pointure)","fr":"faire la pointure","alt":[]},{"id":"v53","th":"win","nl":"kledingmaat hebben (met taille)","fr":"faire la taille","alt":[]},{"id":"v54","th":"win","nl":"functioneren, werken","fr":"fonctionner","alt":[]},{"id":"v55","th":"win","nl":"leveren","fr":"livrer","alt":[]},{"id":"v56","th":"win","nl":"betalen","fr":"payer","alt":[]},{"id":"v57","th":"win","nl":"verkiezen","fr":"préférer","alt":[]},{"id":"v58","th":"win","nl":"voorstellen","fr":"proposer","alt":[]},{"id":"v59","th":"win","nl":"(iets) aanbevelen","fr":"recommander","alt":[]},{"id":"v60","th":"win","nl":"terugnemen","fr":"reprendre","alt":[]},{"id":"v61","th":"win","nl":"bovendien","fr":"en plus","alt":[]},{"id":"v62","th":"win","nl":"helemaal niet","fr":"ne pas du tout","alt":["pas du tout"]},{"id":"v63","th":"sch","nl":"het potlood","fr":"le crayon","alt":[]},{"id":"v64","th":"sch","nl":"het plakband","fr":"le scotch","alt":[]},{"id":"v65","th":"sch","nl":"de pennenzak","fr":"la trousse","alt":[]},{"id":"v66","th":"sch","nl":"de schaar","fr":"les ciseaux","alt":[]},{"id":"v67","th":"sch","nl":"de inktwisser","fr":"l'effaceur","alt":[]},{"id":"v68","th":"sch","nl":"de doek","fr":"le chiffon","alt":[]},{"id":"v69","th":"sch","nl":"de ringmap","fr":"le classeur","alt":[]},{"id":"v70","th":"sch","nl":"de geodriehoek","fr":"l'équerre","alt":[]},{"id":"v71","th":"sch","nl":"de nietjesmachine","fr":"l'agrafeuse","alt":[]},{"id":"v72","th":"sch","nl":"de boekentas","fr":"le cartable","alt":[]},{"id":"v73","th":"sch","nl":"de stift","fr":"le feutre","alt":[]},{"id":"v74","th":"sch","nl":"de vulpen","fr":"le stylo à plume","alt":[]},{"id":"v75","th":"sch","nl":"de paperclip","fr":"le trombone","alt":[]},{"id":"v76","th":"sch","nl":"de gom","fr":"la gomme","alt":[]},{"id":"v77","th":"sch","nl":"de lat","fr":"la règle","alt":[]},{"id":"v78","th":"sch","nl":"de slijper","fr":"le taille-crayon","alt":[]},{"id":"v79","th":"sch","nl":"de markeerstift","fr":"le surligneur","alt":[]},{"id":"v80","th":"sch","nl":"de rekenmachine","fr":"la calculatrice","alt":[]},{"id":"v81","th":"sch","nl":"de lijm","fr":"la colle","alt":[]},{"id":"v82","th":"sch","nl":"de spons","fr":"l'éponge","alt":[]},{"id":"i0","th":"irr","nl":"gaan","fr":"aller","alt":[],"info":["je vais","tu vas","il/elle va","nous allons","vous allez","ils/elles vont"]},{"id":"i1","th":"irr","nl":"hebben","fr":"avoir","alt":[],"info":["j'ai","tu as","il/elle a","nous avons","vous avez","ils/elles ont"]},{"id":"i2","th":"irr","nl":"(ver)slaan","fr":"battre","alt":[],"info":["je bats","tu bats","il/elle bat","nous battons","vous battez","ils/elles battent"]},{"id":"i3","th":"irr","nl":"drinken","fr":"boire","alt":[],"info":["je bois","tu bois","il/elle boit","nous buvons","vous buvez","ils/elles boivent"]},{"id":"i4","th":"irr","nl":"rijden, begeleiden","fr":"conduire","alt":[],"info":["je conduis","tu conduis","il/elle conduit","nous conduisons","vous conduisez","ils/elles conduisent"]},{"id":"i5","th":"irr","nl":"kennen","fr":"connaître","alt":[],"info":["je connais","tu connais","il/elle connaît","nous connaissons","vous connaissez","ils/elles connaissent"]},{"id":"i6","th":"irr","nl":"lopen","fr":"courir","alt":[],"info":["je cours","tu cours","il/elle court","nous courons","vous courez","ils/elles courent"]},{"id":"i7","th":"irr","nl":"geloven","fr":"croire","alt":[],"info":["je crois","tu crois","il/elle croit","nous croyons","vous croyez","ils/elles croient"]},{"id":"i8","th":"irr","nl":"moeten","fr":"devoir","alt":[],"info":["je dois","tu dois","il/elle doit","nous devons","vous devez","ils/elles doivent"]},{"id":"i9","th":"irr","nl":"zeggen","fr":"dire","alt":[],"info":["je dis","tu dis","il/elle dit","nous disons","vous dites","ils/elles disent"]},{"id":"i10","th":"irr","nl":"schrijven","fr":"écrire","alt":[],"info":["j'écris","tu écris","il/elle écrit","nous écrivons","vous écrivez","ils/elles écrivent"]},{"id":"i11","th":"irr","nl":"zenden, sturen","fr":"envoyer","alt":[],"info":["j'envoie","tu envoies","il/elle envoie","nous envoyons","vous envoyez","ils/elles envoient"]},{"id":"i12","th":"irr","nl":"zijn","fr":"être","alt":[],"info":["je suis","tu es","il/elle est","nous sommes","vous êtes","ils/elles sont"]},{"id":"i13","th":"irr","nl":"doen, maken","fr":"faire","alt":[],"info":["je fais","tu fais","il/elle fait","nous faisons","vous faites","ils/elles font"]},{"id":"i14","th":"irr","nl":"moeten, nodig zijn","fr":"falloir","alt":[],"info":["il faut"]},{"id":"i15","th":"irr","nl":"lezen","fr":"lire","alt":[],"info":["je lis","tu lis","il/elle lit","nous lisons","vous lisez","ils/elles lisent"]},{"id":"i16","th":"irr","nl":"plaatsen, zetten","fr":"mettre","alt":[],"info":["je mets","tu mets","il/elle met","nous mettons","vous mettez","ils/elles mettent"]},{"id":"i17","th":"irr","nl":"sterven","fr":"mourir","alt":[],"info":["je meurs","tu meurs","il/elle meurt","nous mourons","vous mourez","ils/elles meurent"]},{"id":"i18","th":"irr","nl":"behagen, bevallen","fr":"plaire","alt":[],"info":["je plais","tu plais","il/elle plaît","nous plaisons","vous plaisez","ils/elles plaisent"]},{"id":"i19","th":"irr","nl":"regenen","fr":"pleuvoir","alt":[],"info":["il pleut"]},{"id":"i20","th":"irr","nl":"kunnen","fr":"pouvoir","alt":[],"info":["je peux","tu peux","il/elle peut","nous pouvons","vous pouvez","ils/elles peuvent"]},{"id":"i21","th":"irr","nl":"nemen","fr":"prendre","alt":[],"info":["je prends","tu prends","il/elle prend","nous prenons","vous prenez","ils/elles prennent"]},{"id":"i22","th":"irr","nl":"krijgen","fr":"recevoir","alt":[],"info":["je reçois","tu reçois","il/elle reçoit","nous recevons","vous recevez","ils/elles reçoivent"]},{"id":"i23","th":"irr","nl":"lachen","fr":"rire","alt":[],"info":["je ris","tu ris","il/elle rit","nous rions","vous riez","ils/elles rient"]},{"id":"i24","th":"irr","nl":"breken","fr":"rompre","alt":[],"info":["je romps","tu romps","il/elle rompt","nous rompons","vous rompez","ils/elles rompent"]},{"id":"i25","th":"irr","nl":"weten","fr":"savoir","alt":[],"info":["je sais","tu sais","il/elle sait","nous savons","vous savez","ils/elles savent"]},{"id":"i26","th":"irr","nl":"volstaan","fr":"suffire","alt":[],"info":["il suffit","ils suffisent"]},{"id":"i27","th":"irr","nl":"volgen","fr":"suivre","alt":[],"info":["je suis","tu suis","il/elle suit","nous suivons","vous suivez","ils/elles suivent"]},{"id":"i28","th":"irr","nl":"houden","fr":"tenir","alt":[],"info":["je tiens","tu tiens","il/elle tient","nous tenons","vous tenez","ils/elles tiennent"]},{"id":"i29","th":"irr","nl":"willen","fr":"vouloir","alt":[],"info":["je veux","tu veux","il/elle veut","nous voulons","vous voulez","ils/elles veulent"]},{"id":"i30","th":"irr","nl":"komen","fr":"venir","alt":[],"info":["je viens","tu viens","il/elle vient","nous venons","vous venez","ils/elles viennent"]},{"id":"i31","th":"irr","nl":"leven","fr":"vivre","alt":[],"info":["je vis","tu vis","il/elle vit","nous vivons","vous vivez","ils/elles vivent"]},{"id":"i32","th":"irr","nl":"zien","fr":"voir","alt":[],"info":["je vois","tu vois","il/elle voit","nous voyons","vous voyez","ils/elles voient"]},{"id":"r0","th":"reg","nl":"spreken","fr":"parler","alt":[],"type":"-ER","info":["je parle","tu parles","il/elle parle","nous parlons","vous parlez","ils/elles parlent"]},{"id":"r1","th":"reg","nl":"dansen","fr":"danser","alt":[],"type":"-ER","info":["je danse","tu danses","il/elle danse","nous dansons","vous dansez","ils/elles dansent"]},{"id":"r2","th":"reg","nl":"geven","fr":"donner","alt":[],"type":"-ER","info":["je donne","tu donnes","il/elle donne","nous donnons","vous donnez","ils/elles donnent"]},{"id":"r3","th":"reg","nl":"eten","fr":"manger","alt":[],"type":"-ER (nous mangeons)","info":["je mange","tu manges","il/elle mange","nous mangeons","vous mangez","ils/elles mangent"]},{"id":"r4","th":"reg","nl":"beginnen","fr":"commencer","alt":[],"type":"-ER (nous commençons)","info":["je commence","tu commences","il/elle commence","nous commençons","vous commencez","ils/elles commencent"]},{"id":"r5","th":"reg","nl":"eindigen","fr":"finir","alt":[],"type":"type finir (-iss-)","info":["je finis","tu finis","il/elle finit","nous finissons","vous finissez","ils/elles finissent"]},{"id":"r6","th":"reg","nl":"kiezen","fr":"choisir","alt":[],"type":"type finir (-iss-)","info":["je choisis","tu choisis","il/elle choisit","nous choisissons","vous choisissez","ils/elles choisissent"]},{"id":"r7","th":"reg","nl":"slagen","fr":"réussir","alt":[],"type":"type finir (-iss-)","info":["je réussis","tu réussis","il/elle réussit","nous réussissons","vous réussissez","ils/elles réussissent"]},{"id":"r8","th":"reg","nl":"blozen","fr":"rougir","alt":[],"type":"type finir (-iss-)","info":["je rougis","tu rougis","il/elle rougit","nous rougissons","vous rougissez","ils/elles rougissent"]},{"id":"r9","th":"reg","nl":"vertrekken","fr":"partir","alt":[],"type":"type partir (MeSeSeDoSoPa)","info":["je pars","tu pars","il/elle part","nous partons","vous partez","ils/elles partent"]},{"id":"r10","th":"reg","nl":"buitengaan","fr":"sortir","alt":[],"type":"type partir (MeSeSeDoSoPa)","info":["je sors","tu sors","il/elle sort","nous sortons","vous sortez","ils/elles sortent"]},{"id":"r11","th":"reg","nl":"slapen","fr":"dormir","alt":[],"type":"type partir (MeSeSeDoSoPa)","info":["je dors","tu dors","il/elle dort","nous dormons","vous dormez","ils/elles dorment"]},{"id":"r12","th":"reg","nl":"liegen","fr":"mentir","alt":[],"type":"type partir (MeSeSeDoSoPa)","info":["je mens","tu mens","il/elle ment","nous mentons","vous mentez","ils/elles mentent"]},{"id":"r13","th":"reg","nl":"voelen, ruiken","fr":"sentir","alt":[],"type":"type partir (MeSeSeDoSoPa)","info":["je sens","tu sens","il/elle sent","nous sentons","vous sentez","ils/elles sentent"]},{"id":"r14","th":"reg","nl":"dienen, opdienen","fr":"servir","alt":[],"type":"type partir (MeSeSeDoSoPa)","info":["je sers","tu sers","il/elle sert","nous servons","vous servez","ils/elles servent"]},{"id":"r15","th":"reg","nl":"openen","fr":"ouvrir","alt":[],"type":"type ouvrir (COCOSAD)","info":["j'ouvre","tu ouvres","il/elle ouvre","nous ouvrons","vous ouvrez","ils/elles ouvrent"]},{"id":"r16","th":"reg","nl":"aanbieden, schenken","fr":"offrir","alt":[],"type":"type ouvrir (COCOSAD)","info":["j'offre","tu offres","il/elle offre","nous offrons","vous offrez","ils/elles offrent"]},{"id":"r17","th":"reg","nl":"lijden","fr":"souffrir","alt":[],"type":"type ouvrir (COCOSAD)","info":["je souffre","tu souffres","il/elle souffre","nous souffrons","vous souffrez","ils/elles souffrent"]},{"id":"r18","th":"reg","nl":"ontdekken","fr":"découvrir","alt":[],"type":"type ouvrir (COCOSAD)","info":["je découvre","tu découvres","il/elle découvre","nous découvrons","vous découvrez","ils/elles découvrent"]},{"id":"r19","th":"reg","nl":"wachten","fr":"attendre","alt":[],"type":"-RE","info":["j'attends","tu attends","il/elle attend","nous attendons","vous attendez","ils/elles attendent"]},{"id":"r20","th":"reg","nl":"verliezen","fr":"perdre","alt":[],"type":"-RE","info":["je perds","tu perds","il/elle perd","nous perdons","vous perdez","ils/elles perdent"]},{"id":"r21","th":"reg","nl":"naar beneden gaan","fr":"descendre","alt":[],"type":"-RE","info":["je descends","tu descends","il/elle descend","nous descendons","vous descendez","ils/elles descendent"]},{"id":"r22","th":"reg","nl":"verkopen","fr":"vendre","alt":[],"type":"-RE","info":["je vends","tu vends","il/elle vend","nous vendons","vous vendez","ils/elles vendent"]},{"id":"r23","th":"reg","nl":"antwoorden","fr":"répondre","alt":[],"type":"-RE","info":["je réponds","tu réponds","il/elle répond","nous répondons","vous répondez","ils/elles répondent"]},{"id":"r24","th":"reg","nl":"zich wassen","fr":"se laver","alt":[],"type":"verbe pronominal","info":["je me lave","tu te laves","il/elle se lave","nous nous lavons","vous vous lavez","ils/elles se lavent"]},{"id":"r25","th":"reg","nl":"gaan slapen","fr":"se coucher","alt":[],"type":"verbe pronominal","info":["je me couche","tu te couches","il/elle se couche","nous nous couchons","vous vous couchez","ils/elles se couchent"]},{"id":"r26","th":"reg","nl":"zich aankleden","fr":"s'habiller","alt":[],"type":"verbe pronominal","info":["je m'habille","tu t'habilles","il/elle s'habille","nous nous habillons","vous vous habillez","ils/elles s'habillent"]},{"id":"r27","th":"reg","nl":"zich voorbereiden","fr":"se préparer","alt":[],"type":"verbe pronominal","info":["je me prépare","tu te prépares","il/elle se prépare","nous nous préparons","vous vous préparez","ils/elles se préparent"]},{"id":"z0","th":"zpr","nl":"Vraag (vous): Hoe heet u?","fr":"Vous vous appelez comment ?","alt":["Comment vous appelez-vous ?"]},{"id":"z1","th":"zpr","nl":"Vraag (vous): Waar woont u?","fr":"Vous habitez où ?","alt":["Où habitez-vous ?"]},{"id":"z2","th":"zpr","nl":"Vraag (vous): Wanneer bent u geboren?","fr":"Vous êtes né(e) quand ?","alt":["Vous êtes né quand ?","Vous êtes née quand ?","Quand êtes-vous né ?"]},{"id":"z3","th":"zpr","nl":"Vraag (vous): Waar bent u geboren?","fr":"Vous êtes né(e) où ?","alt":["Vous êtes né où ?","Vous êtes née où ?","Où êtes-vous né ?"]},{"id":"z4","th":"zpr","nl":"Vraag (vous): Hoe oud bent u?","fr":"Vous avez quel âge ?","alt":["Quel âge avez-vous ?"]},{"id":"z5","th":"zpr","nl":"Vraag (vous): Wat is uw moedertaal?","fr":"Quelle est votre langue maternelle ?","alt":[]},{"id":"z6","th":"zpr","nl":"Vraag (vous): Hebt u broers of zussen?","fr":"Vous avez des frères ou des sœurs ?","alt":["Avez-vous des frères ou des sœurs ?"]},{"id":"z7","th":"zpr","nl":"Vraag (vous): Wat zijn uw hobby's?","fr":"Quels sont vos hobbies ?","alt":["Quels sont vos loisirs ?"]},{"id":"z8","th":"zpr","nl":"Vraag (vous): Hebt u huisdieren?","fr":"Vous avez des animaux domestiques ?","alt":["Avez-vous des animaux domestiques ?"]},{"id":"z9","th":"zpr","nl":"Vraag (vous): Wat is uw lievelingsgerecht?","fr":"Quel est votre plat favori ?","alt":["Quel est votre plat préféré ?"]},{"id":"z10","th":"zpr","nl":"In de klas: vraag om te herhalen.","fr":"Vous pouvez répéter, s'il vous plaît ?","alt":["Vous pourriez répéter, s'il vous plaît ?","Vous pouvez répéter ?"]},{"id":"z11","th":"zpr","nl":"In de klas: zeg dat je het niet begrijpt.","fr":"Je ne comprends pas.","alt":["Je ne comprends pas"]},{"id":"z12","th":"zpr","nl":"In de klas: vraag wat dit woord wil zeggen.","fr":"Qu'est-ce que ce mot veut dire ?","alt":["Qu'est-ce que ça veut dire ?","Qu'est-ce que ce mot signifie ?"]},{"id":"z13","th":"zpr","nl":"In de klas: zeg dat je het woord op het bord niet kan lezen.","fr":"Je ne peux pas lire le mot au tableau.","alt":["Je ne peux pas lire le mot sur le tableau."]},{"id":"z14","th":"zpr","nl":"In de klas: vraag of je naar het toilet mag.","fr":"Je peux aller aux toilettes, s'il vous plaît ?","alt":["Est-ce que je peux aller aux toilettes ?"]},{"id":"z15","th":"zpr","nl":"In de klas: vraag of je de ramen mag openen.","fr":"Je peux ouvrir les fenêtres ?","alt":["Est-ce que je peux ouvrir les fenêtres ?"]},{"id":"z16","th":"zpr","nl":"In de klas: zeg dat je nog niet klaar bent.","fr":"Je n'ai pas encore fini.","alt":["Je n'ai pas fini."]},{"id":"z17","th":"zpr","nl":"In de klas: zeg dat je klaar bent.","fr":"J'ai fini.","alt":["J'ai terminé."]},{"id":"z18","th":"zpr","nl":"In de klas: vraag op welke bladzijde we zijn.","fr":"On est à quelle page ?","alt":["Nous sommes à quelle page ?","À quelle page sommes-nous ?"]},{"id":"z19","th":"zpr","nl":"In de klas: vraag op welke dag de toets is.","fr":"Le test est quel jour ?","alt":["Quel jour est le test ?","Le test, c'est quel jour ?"]},{"id":"z20","th":"zwi","nl":"Hallo. Kan ik u helpen?","fr":"Bonjour. Je peux vous aider ?","alt":[]},{"id":"z21","th":"zwi","nl":"Zoekt u iets?","fr":"Vous cherchez quelque chose ?","alt":[]},{"id":"z22","th":"zwi","nl":"Ik zoek een blauw hemd. (Il me faut ...)","fr":"Il me faut une chemise bleue.","alt":[]},{"id":"z23","th":"zwi","nl":"Ik zoek een rood kleedje. (Je cherche ...)","fr":"Je cherche une robe rouge.","alt":[]},{"id":"z24","th":"zwi","nl":"Nee, bedankt. Dat is vriendelijk.","fr":"Non, merci. C'est gentil.","alt":[]},{"id":"z25","th":"zwi","nl":"Welke maat hebt u?","fr":"Vous faites quelle taille ?","alt":[]},{"id":"z26","th":"zwi","nl":"Ik heb maat M.","fr":"Je fais du M.","alt":[]},{"id":"z27","th":"zwi","nl":"Welke schoenmaat hebt u?","fr":"Vous faites quelle pointure ?","alt":[]},{"id":"z28","th":"zwi","nl":"Ik heb schoenmaat 39.","fr":"Je chausse du 39.","alt":[]},{"id":"z29","th":"zwi","nl":"Welk model verkiest u?","fr":"Vous préférez quel modèle ?","alt":[]},{"id":"z30","th":"zwi","nl":"Ik verkies een sportief model.","fr":"Je préfère un modèle sportif.","alt":[]},{"id":"z31","th":"zwi","nl":"Wilt u ze graag passen?","fr":"Vous voudriez les essayer ?","alt":[]},{"id":"z32","th":"zwi","nl":"Ja, graag. Waar zijn de pashokjes?","fr":"Oui, j'aimerais bien. Où sont les cabines ?","alt":[]},{"id":"z33","th":"zwi","nl":"De pashokjes zijn daar, aan de rechterkant.","fr":"Les cabines sont là, à droite.","alt":[]},{"id":"z34","th":"zwi","nl":"De kleur staat u heel goed.","fr":"La couleur vous va très bien.","alt":[]},{"id":"z35","th":"zwi","nl":"Hoeveel kost het?","fr":"Quel est le prix ?","alt":[]},{"id":"z36","th":"zwi","nl":"Die strakke jeans kost 59 euro.","fr":"Ce jean étroit coûte 59 euros.","alt":[]},{"id":"z37","th":"zwi","nl":"Ik neem het. (le)","fr":"Je le prends.","alt":[]},{"id":"z38","th":"zwi","nl":"Waar kan ik betalen? / Waar zijn de kassa's?","fr":"Je paie où ? / Les caisses sont où ?","alt":["Je paie où ?","Les caisses sont où ?"]},{"id":"z39","th":"zwi","nl":"Hoe gaat u betalen?","fr":"Vous payez comment ?","alt":[]},{"id":"z40","th":"zwi","nl":"Met de kaart. / Cash.","fr":"Par carte. / En espèces.","alt":["Par carte.","En espèces."]},{"id":"z41","th":"zwi","nl":"Ziezo, dat is in orde. Hier is uw ticket.","fr":"Voilà, c'est fait. Voici votre ticket.","alt":[]},{"id":"z42","th":"zwi","nl":"Bedankt. Prettige dag.","fr":"Merci. Bonne journée.","alt":[]},{"id":"z43","th":"zwi","nl":"Is de winkel aan te bevelen?","fr":"Le magasin est à recommander ?","alt":[]},{"id":"z44","th":"zwi","nl":"Zonder twijfel! / Zeker en vast! / Absoluut!","fr":"Sans aucun doute ! / Certainement ! / Absolument !","alt":["Sans aucun doute !","Certainement !","Absolument !"]},{"id":"z45","th":"zwi","nl":"De producten zijn goedkoop en van goede kwaliteit.","fr":"Les produits sont bon marché et de bonne qualité.","alt":[]},{"id":"z46","th":"zwi","nl":"De promoties zijn interessant.","fr":"Les promotions sont intéressantes.","alt":[]},{"id":"z47","th":"zwi","nl":"Ze hebben veel keuze.","fr":"Ils ont beaucoup de choix.","alt":[]},{"id":"z48","th":"zwi","nl":"De verkopers zijn vriendelijk.","fr":"Les vendeurs sont gentils.","alt":[]},{"id":"z49","th":"zwi","nl":"De levering is altijd snel / gratis.","fr":"La livraison est toujours rapide / gratuite.","alt":["La livraison est toujours rapide.","La livraison est toujours gratuite."]},{"id":"z50","th":"zwi","nl":"Helemaal niet! / Niet echt! / Absoluut niet!","fr":"Pas du tout ! / Pas vraiment ! / Absolument pas !","alt":["Pas du tout !","Pas vraiment !","Absolument pas !"]},{"id":"z51","th":"zwi","nl":"De producten zijn vaak van slechte kwaliteit.","fr":"Les produits sont souvent de mauvaise qualité.","alt":[]},{"id":"z52","th":"zwi","nl":"Er is niet veel stock.","fr":"Il n'y a pas beaucoup de stock.","alt":[]},{"id":"z53","th":"zwi","nl":"Het product stemt vaak niet overeen met de afbeelding op de site.","fr":"Souvent, le produit ne correspond pas à l'image sur le site.","alt":[]},{"id":"z54","th":"zwi","nl":"Wat vind jij van dit product?","fr":"Que penses-tu de ce produit ?","alt":[]},{"id":"z55","th":"zwi","nl":"Ben je tevreden over dit product?","fr":"Tu es content(e) de ce produit ?","alt":["Tu es content de ce produit ?","Tu es contente de ce produit ?"]},{"id":"z56","th":"zwi","nl":"Ik beveel deze rugzak aan.","fr":"Je recommande ce sac à dos.","alt":[]},{"id":"z57","th":"zwi","nl":"Hij is heel elegant en niet te duur.","fr":"Il est très élégant et pas trop cher.","alt":[]},{"id":"z58","th":"zwi","nl":"Bovendien is hij licht en heel cool.","fr":"En plus, il est léger et très cool.","alt":[]},{"id":"z59","th":"zwi","nl":"Het is een product van goede kwaliteit.","fr":"C'est un produit de bonne qualité.","alt":[]},{"id":"z60","th":"zwi","nl":"Hij is beschadigd / vuil.","fr":"Il est endommagé / sale.","alt":["Il est endommagé.","Il est sale."]},{"id":"z61","th":"zwi","nl":"Het is te duur.","fr":"C'est trop cher.","alt":[]},{"id":"z62","th":"zwi","nl":"Het is ouderwets. / Het is niet meer in de mode.","fr":"C'est démodé. / Ce n'est plus à la mode.","alt":["C'est démodé.","Ce n'est plus à la mode."]},{"id":"z63","th":"zad","nl":"een sterke vrouw","fr":"une femme forte","alt":[]},{"id":"z64","th":"zad","nl":"een tevreden klant","fr":"un client content","alt":[]},{"id":"z65","th":"zad","nl":"een Belgische organisatie","fr":"une organisation belge","alt":[]},{"id":"z66","th":"zad","nl":"een lange weg (route)","fr":"une longue route","alt":[]},{"id":"z67","th":"zad","nl":"een oude jeans","fr":"un vieux jean","alt":[]},{"id":"z68","th":"zad","nl":"een witte trui","fr":"un pull blanc","alt":[]},{"id":"z69","th":"zad","nl":"een mooie jas (veste)","fr":"une belle veste","alt":["une jolie veste"]},{"id":"z70","th":"zad","nl":"zwarte schoenen","fr":"des chaussures noires","alt":[]},{"id":"z71","th":"zad","nl":"een nieuw kleedje","fr":"une nouvelle robe","alt":[]}]};
+const KEY = 'frans-flashcards-v1';
+const CARDS = {}; DATA.cards.forEach(c => CARDS[c.id] = c);
+const TH = {}; DATA.themes.forEach(t => TH[t.id] = t);
+const $ = id => document.getElementById(id);
+
+/* ---------- opslag ---------- */
+let mem = null;
+function load(){
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(KEY)); } catch(e){}
+  if (!s && mem) s = JSON.parse(mem);
+  return Object.assign({ settings:{themes:[], dir:'nf', mode:'flip', lim:0}, session:null, stats:{}, hist:[], last:null }, s || {});
+}
+let S = load();
+function save(){
+  const txt = JSON.stringify(S);
+  mem = txt;
+  try { localStorage.setItem(KEY, txt); } catch(e){}
+}
+
+/* ---------- hulpjes ---------- */
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const rnd = (a,b) => a + Math.floor(Math.random()*(b-a+1));
+function shuffle(a){ for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function show(name){
+  ['start','play','end'].forEach(n => $('s-'+n).hidden = n !== name);
+  window.scrollTo(0,0);
+}
+
+/* ---------- uitspraak ---------- */
+const canSpeak = 'speechSynthesis' in window;
+let frVoice = null;
+function pickVoice(){
+  if (!canSpeak) return;
+  const vs = speechSynthesis.getVoices().filter(v => /^fr/i.test(v.lang));
+  frVoice = vs.find(v => /fr[-_]FR/i.test(v.lang)) || vs[0] || null;
+}
+if (canSpeak){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function speak(text){
+  if (!canSpeak) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text.replace(/\s*\/\s*/g, '. ').replace(/\(e\)/g,''));
+  u.lang = 'fr-FR'; if (frVoice) u.voice = frVoice; u.rate = .9;
+  speechSynthesis.speak(u);
+}
+const SPK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+function sayBtn(host, text){
+  host.innerHTML = '';
+  if (!canSpeak || !text) return;
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'say'; b.innerHTML = SPK + 'Uitspraak';
+  b.addEventListener('click', e => { e.stopPropagation(); speak(text); });
+  host.appendChild(b);
+}
+
+/* ---------- antwoorden controleren ---------- */
+function norm(s){
+  return String(s).normalize('NFC').toLowerCase()
+    .replace(/[’‘`´]/g, "'").replace(/œ/g,'oe').replace(/æ/g,'ae')
+    .replace(/[?!.¿¡…"«»;:]/g, ' ').replace(/\s*'\s*/g, "'").replace(/\s*,\s*/g, ', ')
+    .replace(/\s+/g, ' ').trim().replace(/,$/, '');
+}
+const noAcc = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '');
+const noArtFr = s => s.replace(/^(le|la|les|un|une|des|du|de la) /, '').replace(/^l'/, '');
+const noArtNl = s => s.replace(/^(de|het|een|'t) /, '');
+function parenVariants(s){
+  // "(ver)slaan" -> ["slaan","verslaan"], "(van kleur)" -> weglaten
+  const out = new Set([s.replace(/\s*\([^)]*\)\s*/g, ' ').trim(), s.replace(/[()]/g, '').trim()]);
+  return [...out].filter(Boolean);
+}
+function accepted(card, toFr){
+  let base = toFr ? [card.fr, ...card.alt] : [card.nl.replace(/:\s*'.*$/, '')];
+  const out = new Set();
+  base.forEach(b => {
+    parenVariants(b).forEach(v => {
+      out.add(norm(v));
+      v.split(/\s+\/\s+|,\s*|\s+of\s+/).forEach(p => { if (p.trim()) out.add(norm(p)); });
+    });
+  });
+  if (!toFr) [...out].forEach(a => out.add(noArtNl(a)));
+  return [...out];
+}
+function check(card, toFr, given){
+  const g = norm(given);
+  if (!g) return 'no';
+  const acc = accepted(card, toFr);
+  const gg = toFr ? g : noArtNl(g);
+  if (acc.includes(gg)) return 'ok';
+  if (acc.some(a => noAcc(a) === noAcc(gg))) return 'acc';
+  if (toFr && acc.some(a => noArtFr(a) === g && a !== g)) return 'art';
+  if (toFr && acc.some(a => noAcc(noArtFr(a)) === noAcc(g) && a !== g)) return 'art';
+  return 'no';
+}
+
+/* ---------- startscherm ---------- */
+function renderStart(){
+  const groups = {};
+  DATA.themes.forEach(t => (groups[t.group] = groups[t.group] || []).push(t));
+  const cnt = {}; DATA.cards.forEach(c => cnt[c.th] = (cnt[c.th]||0)+1);
+  const sel = new Set(S.settings.themes);
+  $('themes').innerHTML = Object.entries(groups).map(([g, ts]) => `
+    <div class="group">
+      <div class="ghead"><b>${esc(g)}</b><button type="button" class="link" data-g="${esc(g)}">${ts.every(t=>sel.has(t.id))?'Niets':'Alles'}</button></div>
+      <div class="chips">${ts.map(t => `
+        <label class="chip"><input type="checkbox" value="${t.id}" ${sel.has(t.id)?'checked':''}>
+          <span class="tick">✓</span><span class="lbl">${esc(t.label)}</span><span class="cnt">${cnt[t.id]}</span></label>`).join('')}
+      </div>
+    </div>`).join('');
+  $('themes').querySelectorAll('input').forEach(i => i.addEventListener('change', readThemes));
+  $('themes').querySelectorAll('[data-g]').forEach(b => b.addEventListener('click', () => {
+    const boxes = [...b.closest('.group').querySelectorAll('input')];
+    const all = boxes.every(x => x.checked);
+    boxes.forEach(x => x.checked = !all);
+    readThemes();
+  }));
+  [['dir','dir'],['mode','mode'],['lim','lim']].forEach(([name,key]) => {
+    document.querySelectorAll(`input[name=${name}]`).forEach(r => {
+      r.checked = String(S.settings[key]) === r.value;
+      r.onchange = () => { S.settings[key] = key === 'lim' ? +r.value : r.value; save(); updateStartBtn(); };
+    });
+  });
+  // lopende ronde
+  const ses = S.session;
+  $('resume').hidden = !ses;
+  if (ses){
+    const done = ses.ids.filter(id => ses.st[id].d).length;
+    $('resume-txt').innerHTML = `Je was bezig met een ronde: <b>${done} van ${ses.ids.length}</b> kaartjes gekend.`;
+  }
+  // geschiedenis
+  $('histbox').hidden = !S.hist.length;
+  $('hist').innerHTML = S.hist.map(h => {
+    const d = new Date(h.d);
+    const dt = d.toLocaleDateString('nl-BE', {day:'numeric', month:'short'});
+    return `<li><span class="hl">${dt} · ${esc(h.retry ? 'Foute woorden herhaald' : h.th)}</span><span class="hr">${h.f}/${h.n} · ${Math.round(100*h.f/h.n)}%</span></li>`;
+  }).join('');
+  updateStartBtn();
+}
+function readThemes(){
+  S.settings.themes = [...$('themes').querySelectorAll('input:checked')].map(i => i.value);
+  save();
+  $('themes').querySelectorAll('[data-g]').forEach(b => {
+    const boxes = [...b.closest('.group').querySelectorAll('input')];
+    b.textContent = boxes.every(x => x.checked) ? 'Niets' : 'Alles';
+  });
+  updateStartBtn();
+}
+function poolIds(){
+  const sel = new Set(S.settings.themes);
+  return DATA.cards.filter(c => sel.has(c.th)).map(c => c.id);
+}
+function updateStartBtn(){
+  const n = poolIds().length, lim = S.settings.lim;
+  const k = lim && n > lim ? lim : n;
+  const b = $('b-start');
+  b.disabled = !n;
+  b.textContent = n ? `Start · ${k} kaartje${k===1?'':'s'}` : 'Kies een thema';
+}
+
+/* ---------- ronde ---------- */
+function newSession(ids, retry){
+  const st = {};
+  ids.forEach(id => st[id] = {w:0, s:0, f:null, d:false});
+  S.session = { ids, queue: shuffle(ids.slice()), st, cur:null, dir:S.settings.dir, mode:S.settings.mode, retry:!!retry,
+    th: retry ? '' : S.settings.themes.map(t => TH[t].label).join(', ') };
+  save();
+}
+function ask(text, yes){
+  return new Promise(res => {
+    $('m-txt').textContent = text; $('m-yes').textContent = yes;
+    $('modal').hidden = false; $('m-no').focus();
+    const done = v => { $('modal').hidden = true; document.removeEventListener('keydown', esc); res(v); };
+    const esc = e => { if (e.key === 'Escape') done(false); };
+    document.addEventListener('keydown', esc);
+    $('m-yes').onclick = () => done(true); $('m-no').onclick = () => done(false);
+  });
+}
+async function startRound(){
+  if (S.session && S.session.ids.some(id => S.session.st[id].f !== null)
+      && !(await ask('Je bent nog bezig met een ronde. Die stoppen en een nieuwe beginnen?', 'Nieuwe ronde'))) return;
+  let ids = poolIds();
+  const lim = S.settings.lim;
+  if (lim && ids.length > lim){
+    // eerst kaartjes die nog niet gezien zijn of vaak fout waren
+    const prio = id => { const s = S.stats[id]; if (!s) return 1; return (s.w + 0.5) / (s.r + s.w + 1); };
+    ids = ids.map(id => [id, prio(id) + Math.random()*0.35]).sort((a,b) => b[1]-a[1]).slice(0, lim).map(x => x[0]);
+  }
+  newSession(ids, false);
+  play();
+}
+function play(){
+  show('play');
+  $('typebox').hidden = S.session.mode !== 'type';
+  $('keys').innerHTML = S.session.mode === 'type'
+    ? '<kbd>Enter</kbd> controleren en volgende'
+    : '<kbd>spatie</kbd> omdraaien · <kbd>←</kbd> nog niet · <kbd>→</kbd> ik wist het';
+  nextCard();
+}
+
+let phase = 'front';   // front | back | checked
+let lastCheck = null;
+function nextCard(){
+  const ses = S.session;
+  if (!ses.cur){
+    if (!ses.queue.length) return finish();
+    const id = ses.queue.shift();
+    const dir = ses.dir === 'mix' ? (Math.random() < .5 ? 'nf' : 'fn') : ses.dir;
+    ses.cur = { id, dir };
+    save();
+  }
+  phase = 'front'; lastCheck = null;
+  renderCard();
+}
+function renderProgress(){
+  const ses = S.session;
+  const done = ses.ids.filter(id => ses.st[id].d).length;
+  const first = ses.ids.filter(id => ses.st[id].f === true).length;
+  const wrong = ses.ids.reduce((n,id) => n + ses.st[id].w, 0);
+  $('p-done').textContent = done;
+  $('p-tot').textContent = ses.ids.length;
+  $('p-left').textContent = `nog ${ses.ids.length - done}`;
+  $('p-bar').style.width = (100*done/ses.ids.length) + '%';
+  $('st-first').textContent = `✓ ${first} in één keer`;
+  $('st-wrong').textContent = `✗ ${wrong} fout`;
+}
+function renderCard(){
+  const ses = S.session, cur = ses.cur, c = CARDS[cur.id], toFr = cur.dir === 'nf';
+  const card = $('card');
+  card.classList.add('noanim'); card.classList.remove('flipped');
+  void card.offsetWidth;
+  card.classList.remove('noanim');
+  card.classList.toggle('canflip', ses.mode === 'flip');
+
+  const isZin = c.th[0] === 'z';
+  const prompt = toFr ? c.nl : c.fr, answer = toFr ? c.fr : c.nl;
+  $('f-tag').textContent = $('b-tag').textContent = TH[c.th].label;
+  $('f-again').hidden = ses.st[cur.id].w === 0;
+  $('f-ask').textContent = toFr ? 'Hoe zeg je in het Frans?' : 'Wat betekent dit?';
+  $('f-word').textContent = prompt;
+  $('f-word').classList.toggle('long', prompt.length > 34);
+  sayBtn($('f-say'), toFr ? '' : c.fr);
+  $('f-hint').hidden = ses.mode !== 'flip';
+  $('f-hint').textContent = matchMedia('(hover:hover) and (pointer:fine)').matches ? 'Klik om om te draaien' : 'Tik om om te draaien';
+
+  $('b-q').textContent = prompt;
+  $('b-word').textContent = answer;
+  $('b-word').classList.toggle('long', answer.length > 34);
+  sayBtn($('b-say'), c.fr);
+  $('b-fb').innerHTML = '';
+  const info = $('b-info');
+  if (c.info){
+    info.hidden = false;
+    info.innerHTML = (c.type ? `<div class="typ">${esc(c.type)}</div>` : '') +
+      `<div class="conj">${c.info.map(f => `<span>${esc(f)}</span>`).join('')}</div>`;
+    // kolommen: enkelvoud links, meervoud rechts
+    if (c.info.length === 6){
+      const o = [0,3,1,4,2,5].map(i => c.info[i]);
+      info.querySelector('.conj').innerHTML = o.map(f => `<span>${esc(f)}</span>`).join('');
+    }
+  } else info.hidden = true;
+
+  card.querySelector('.inner').classList.remove('enter'); void card.offsetWidth;
+  card.querySelector('.inner').classList.add('enter');
+  renderProgress();
+
+  if (ses.mode === 'type'){
+    const inp = $('t-in');
+    inp.value = ''; inp.readOnly = false;
+    inp.lang = toFr ? 'fr' : 'nl';
+    inp.placeholder = toFr ? (isZin ? 'Typ de Franse zin' : 'Typ het Franse woord (met lidwoord)') : 'Typ de vertaling in het Nederlands';
+    $('accents').hidden = !toFr;
+    setTimeout(() => inp.focus({preventScroll:true}), 30);
+  }
+  renderActs();
+}
+function renderActs(){
+  const ses = S.session, a = $('acts');
+  if (ses.mode === 'flip'){
+    a.innerHTML = phase === 'front'
+      ? `<button class="btn primary" id="a-flip">Toon antwoord</button>`
+      : `<button class="btn bad" id="a-no">✗ Nog niet</button><button class="btn good" id="a-yes">✓ Ik wist het</button>`;
+  } else {
+    if (phase === 'front') a.innerHTML = `<button class="btn primary" id="a-check">Controleer</button>`;
+    else if (lastCheck === 'ok') a.innerHTML = `<button class="btn good" id="a-yes">Volgende →</button>`;
+    else a.innerHTML = `<button class="btn primary" id="a-no">Volgende →</button>`;
+  }
+  const on = (id, fn) => { const b = $(id); if (b) b.onclick = fn; };
+  on('a-flip', flip); on('a-yes', () => answer(true)); on('a-no', () => answer(false));
+  on('a-check', doCheck);
+  if (ses.mode === 'type' && phase === 'checked'){
+    const nb = a.querySelector('button'); setTimeout(() => nb.focus({preventScroll:true}), 30);
+  }
+}
+function flip(){
+  if (phase !== 'front' || S.session.mode !== 'flip') return;
+  phase = 'back';
+  $('card').classList.add('flipped');
+  renderActs();
+}
+function doCheck(){
+  if (phase !== 'front') return;
+  const ses = S.session, cur = ses.cur, c = CARDS[cur.id], toFr = cur.dir === 'nf';
+  const given = $('t-in').value;
+  const r = check(c, toFr, given);
+  lastCheck = r === 'ok' ? 'ok' : 'no';
+  phase = 'checked';
+  $('t-in').readOnly = true;
+  const fb = $('b-fb');
+  const yours = given.trim() ? `<small>Jouw antwoord: ${esc(given.trim())}</small>` : '';
+  if (r === 'ok') fb.innerHTML = `<div class="fb ok">✓ Juist!</div>`;
+  else if (r === 'acc') fb.innerHTML = `<div class="fb near">Bijna! Let op de accenten.${yours}</div>`;
+  else if (r === 'art') fb.innerHTML = `<div class="fb near">Bijna! Let op het lidwoord.${yours}</div>`;
+  else fb.innerHTML = `<div class="fb no">${given.trim() ? '✗ Niet juist' : '✗ Niet ingevuld'}${yours}</div>`;
+  if (r !== 'ok'){
+    const ov = document.createElement('button');
+    ov.type = 'button'; ov.className = 'link override'; ov.textContent = 'Ik had het toch juist';
+    ov.onclick = e => { e.stopPropagation(); answer(true); };
+    fb.appendChild(ov);
+  }
+  $('card').classList.add('flipped');
+  renderActs();
+}
+function answer(ok){
+  const ses = S.session; if (!ses || !ses.cur) return;
+  const id = ses.cur.id, s = ses.st[id];
+  if (s.f === null) s.f = ok;
+  const gs = S.stats[id] = S.stats[id] || {r:0, w:0};
+  if (ok){
+    gs.r++;
+    if (s.w === 0) s.d = true;
+    else { s.s++; if (s.s >= 2) s.d = true; else ses.queue.splice(Math.min(rnd(7,11), ses.queue.length), 0, id); }
+  } else {
+    gs.w++; s.w++; s.s = 0;
+    ses.queue.splice(Math.min(rnd(3,5), ses.queue.length), 0, id);
+  }
+  ses.cur = null;
+  save();
+  nextCard();
+}
+function finish(){
+  const ses = S.session;
+  const n = ses.ids.length;
+  const first = ses.ids.filter(id => ses.st[id].f === true).length;
+  const wrong = ses.ids.reduce((k,id) => k + ses.st[id].w, 0);
+  const hard = ses.ids.filter(id => ses.st[id].w > 0).sort((a,b) => ses.st[b].w - ses.st[a].w)
+                .map(id => ({id, w: ses.st[id].w}));
+  S.last = { n, first, wrong, hard, dir: ses.dir, mode: ses.mode };
+  S.hist.unshift({ d: Date.now(), n, f: first, th: ses.th, retry: ses.retry });
+  S.hist = S.hist.slice(0, 12);
+  S.session = null;
+  save();
+  renderEnd();
+}
+function renderEnd(){
+  const L = S.last; if (!L) return renderStart(), show('start');
+  show('end');
+  const pct = Math.round(100 * L.first / L.n);
+  $('e-ring').style.setProperty('--p', pct);
+  $('e-pct').textContent = pct + '%';
+  $('e-msg').textContent = pct >= 90 ? 'Schitterend!' : pct >= 75 ? 'Heel goed bezig!' : pct >= 50 ? 'Goed gewerkt!' : 'Goed dat je oefent!';
+  $('e-sub').innerHTML = `<b>${L.first} van ${L.n}</b> in één keer juist.<br>${L.wrong ? `${L.wrong} keer fout onderweg, maar alles is nu gekend.` : 'Geen enkele fout!'}`;
+  $('e-hardh').textContent = L.hard.length ? 'Deze waren moeilijk' : 'Moeilijke woorden';
+  $('e-hard').innerHTML = L.hard.length
+    ? L.hard.map(h => { const c = CARDS[h.id]; return c ? `<li><span class="fr">${esc(c.fr)}</span><span class="nl">${esc(c.nl)}</span><span class="x">${h.w}× fout</span></li>` : ''; }).join('')
+    : '<li><p class="empty">Er waren geen foute kaartjes in deze ronde.</p></li>';
+  $('e-acts').innerHTML = (L.hard.length ? `<button class="btn primary" id="e-retry">Oefen de ${L.hard.length} foute opnieuw</button>` : '') +
+    `<button class="btn${L.hard.length ? '' : ' primary'}" id="e-new">Nieuwe ronde</button>`;
+  if ($('e-retry')) $('e-retry').onclick = () => {
+    S.settings.dir = L.dir; S.settings.mode = L.mode;
+    newSession(L.hard.map(h => h.id).filter(id => CARDS[id]), true); play();
+  };
+  $('e-new').onclick = () => { renderStart(); show('start'); };
+}
+
+/* ---------- knoppen en toetsen ---------- */
+$('b-start').onclick = startRound;
+$('b-resume').onclick = () => { if (S.session) play(); };
+$('b-drop').onclick = async () => { if (await ask('Deze ronde wissen?', 'Wissen')) { S.session = null; save(); renderStart(); } };
+$('b-stop').onclick = () => { save(); if (canSpeak) speechSynthesis.cancel(); renderStart(); show('start'); };
+$('b-reset').onclick = async () => {
+  if (!(await ask('Alle voortgang, scores en de lopende ronde wissen?', 'Alles wissen'))) return;
+  S = Object.assign(load(), { session:null, stats:{}, hist:[], last:null }); save(); renderStart();
+};
+$('card').addEventListener('click', flip);
+$('typebox').addEventListener('submit', e => { e.preventDefault(); if (phase === 'front') doCheck(); });
+'é è ê à â ç ô û î ï ë ù œ'.split(' ').forEach(ch => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.textContent = ch;
+  b.addEventListener('mousedown', e => e.preventDefault());
+  b.addEventListener('click', () => {
+    const i = $('t-in'); if (i.readOnly) return;
+    const p = i.selectionStart ?? i.value.length, q = i.selectionEnd ?? p;
+    i.value = i.value.slice(0,p) + ch + i.value.slice(q);
+    i.focus(); i.setSelectionRange(p+1, p+1);
+  });
+  $('accents').appendChild(b);
+});
+document.addEventListener('keydown', e => {
+  if ($('s-play').hidden || !S.session || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (S.session.mode !== 'flip') return;
+  if (e.target.closest && e.target.closest('button') && (e.key === ' ' || e.key === 'Enter')) {
+    if (phase === 'front') { e.preventDefault(); flip(); }
+    return;
+  }
+  if (phase === 'front' && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); flip(); }
+  else if (phase === 'back' && e.key === 'ArrowLeft') { e.preventDefault(); answer(false); }
+  else if (phase === 'back' && e.key === 'ArrowRight') { e.preventDefault(); answer(true); }
+});
+
+document.documentElement.lang = 'nl';
+renderStart();
+show('start');
+</script>
+
+</body>
+</html>
