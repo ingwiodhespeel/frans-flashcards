@@ -164,6 +164,48 @@ kbd{font:inherit;font-size:12px;border:1px solid var(--line);border-bottom-width
 .hard .x{grid-row:1/3;grid-column:2;align-self:center;color:var(--bad);font-weight:700;font-size:14px}
 .empty{color:var(--muted);margin:0}
 
+/* ---------- overzicht ---------- */
+.foot{display:flex;justify-content:center;gap:20px;flex-wrap:wrap}
+.sth{margin:0;font-size:22px;letter-spacing:-.01em}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{background:var(--surface2);border-radius:12px;padding:10px 10px 9px;min-width:0}
+.tile .k{font-size:12.5px;color:var(--muted)}
+.tile .v{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tile .s{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.chart{margin-top:16px}
+.read{font-size:14px;min-height:21px;margin-bottom:6px;font-variant-numeric:tabular-nums}
+.plot{position:relative;padding-top:16px}
+.ytop{position:absolute;right:0;top:0;font-size:11px;color:var(--muted)}
+.gridl{position:absolute;left:0;right:0;top:16px;border-top:1px dashed var(--line)}
+.bars{position:relative;display:flex;align-items:flex-end;gap:3px;height:110px;border-bottom:1px solid var(--line)}
+.bars .b{flex:1;height:100%;display:flex;align-items:flex-end;justify-content:center;background:none;border:0;padding:0;border-radius:4px}
+.bars .b i{display:block;width:100%;max-width:20px;background:var(--accent);opacity:.7;border-radius:4px 4px 0 0}
+.bars .b.zero i{background:var(--line);opacity:1;border-radius:2px}
+.bars .b.sel i,.bars .b:hover i{opacity:1}
+.bars .b:focus-visible{outline:2px solid var(--accent)}
+.days{display:flex;gap:3px;margin-top:4px}
+.days span{flex:1;text-align:center;font-size:11px;color:var(--muted)}
+.days .today{color:var(--ink);font-weight:700}
+.note{font-size:13px;color:var(--muted);margin:10px 0 0}
+.note.center{text-align:center;margin-top:18px}
+.rlist,.tlist{list-style:none;margin:0;padding:0}
+.rlist li{padding:10px 0;border-top:1px solid var(--line)}
+.rlist li:first-child{border-top:0}
+.rlist .r1{display:flex;justify-content:space-between;gap:10px;font-variant-numeric:tabular-nums}
+.rlist .r1 span{color:var(--muted);white-space:nowrap}
+.rlist .r2{font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+.rlist .r3{font-size:14px;margin-top:3px;font-variant-numeric:tabular-nums}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;margin-right:4px}
+.badge.ok{background:var(--good-bg);color:var(--good)}
+.badge.stop{background:var(--surface2);color:var(--muted)}
+.badge.busy{background:var(--accent-bg);color:var(--accent)}
+.hard .x{text-align:right}
+.hard .x small{display:block;text-align:right;color:var(--muted);font-weight:500;font-size:12px}
+.tlist li{padding:9px 0;border-top:1px solid var(--line)}
+.tlist li:first-child{border-top:0}
+.tlist .t1{display:flex;justify-content:space-between;gap:10px;margin-bottom:5px;font-variant-numeric:tabular-nums}
+.tlist .t2{font-size:12.5px;color:var(--muted);margin-top:4px}
+
 @media (prefers-reduced-motion:reduce){
   .card .inner,.track i{transition:none}
   .enter,.shake{animation:none}
@@ -232,7 +274,7 @@ kbd{font:inherit;font-size:12px;border:1px solid var(--line);border-bottom-width
       <ul class="hist" id="hist"></ul>
     </div>
 
-    <div class="foot"><button class="link" id="b-reset">Alle voortgang wissen</button></div>
+    <div class="foot"><button class="link" id="b-stats">Overzicht</button><button class="link" id="b-reset">Alle voortgang wissen</button></div>
 
     <div class="dock"><div class="in"><button class="btn primary" id="b-start" disabled>Kies een thema</button></div></div>
   </section>
@@ -303,6 +345,35 @@ kbd{font:inherit;font-size:12px;border:1px solid var(--line);border-bottom-width
     <div class="dock"><div class="in" id="e-acts"></div></div>
   </section>
 
+  <!-- OVERZICHT -->
+  <section id="s-stats" hidden>
+    <div class="bar"><button class="stop" id="b-back">← Terug</button><h1 class="sth">Overzicht</h1></div>
+    <div class="box">
+      <h2>Oefentijd</h2>
+      <div class="tiles" id="k-tiles"></div>
+      <div class="chart">
+        <div class="read" id="k-read"></div>
+        <div class="plot"><span class="ytop" id="k-top"></span><div class="gridl"></div><div class="bars" id="k-bars"></div></div>
+        <div class="days" id="k-days"></div>
+        <p class="note">Minuten per dag, laatste 14 dagen. Tik op een dag voor details. Alleen actieve tijd telt: blijft een kaartje langer dan anderhalve minuut liggen, dan telt het maar voor anderhalve minuut.</p>
+      </div>
+    </div>
+    <div class="box">
+      <h2>Oefenbeurten</h2>
+      <ul class="rlist" id="k-rounds"></ul>
+    </div>
+    <div class="box">
+      <h2>Moeilijkste woorden</h2>
+      <ul class="hard" id="k-hard"></ul>
+    </div>
+    <div class="box">
+      <h2>Per thema</h2>
+      <ul class="tlist" id="k-themes"></ul>
+      <p class="note">Gekend = de laatste keer juist beantwoord.</p>
+    </div>
+    <p class="note center">Deze gegevens staan alleen op dit toestel, in deze browser.</p>
+  </section>
+
 </div>
 
 <script>
@@ -318,7 +389,14 @@ function load(){
   let s = null;
   try { s = JSON.parse(localStorage.getItem(KEY)); } catch(e){}
   if (!s && mem) s = JSON.parse(mem);
-  return Object.assign({ settings:{themes:[], dir:'nf', mode:'flip', lim:0}, session:null, stats:{}, hist:[], last:null }, s || {});
+  const st = Object.assign({ settings:{themes:[], dir:'nf', mode:'flip', lim:0}, session:null, stats:{}, hist:[], last:null }, s || {});
+  if (!st.rounds){
+    // oudere versie: rondes overnemen uit de geschiedenis (zonder duur)
+    st.rounds = st.hist.map(h => ({ id:h.d, t0:h.d, t1:h.d, ms:null, a:null, n:h.n, d:h.n, f:h.f,
+      th: h.retry ? 'Foute woorden herhaald' : h.th, fin:true }));
+  }
+  if (!st.days) st.days = {};
+  return st;
 }
 let S = load();
 function save(){
@@ -332,7 +410,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':
 const rnd = (a,b) => a + Math.floor(Math.random()*(b-a+1));
 function shuffle(a){ for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 function show(name){
-  ['start','play','end'].forEach(n => $('s-'+n).hidden = n !== name);
+  ['start','play','end','stats'].forEach(n => $('s-'+n).hidden = n !== name);
   window.scrollTo(0,0);
 }
 
@@ -471,6 +549,11 @@ function newSession(ids, retry){
   ids.forEach(id => st[id] = {w:0, s:0, f:null, d:false});
   S.session = { ids, queue: shuffle(ids.slice()), st, cur:null, dir:S.settings.dir, mode:S.settings.mode, retry:!!retry,
     th: retry ? '' : S.settings.themes.map(t => TH[t].label).join(', ') };
+  const rid = Date.now();
+  S.session.rid = rid;
+  S.rounds.unshift({ id:rid, t0:rid, t1:rid, ms:0, a:0, n:ids.length, d:0, f:0,
+    th: retry ? 'Foute woorden herhaald' : S.session.th, mode:S.settings.mode, fin:false });
+  S.rounds = S.rounds.filter(r => r.a !== 0 || r.id === rid).slice(0, 300);
   save();
 }
 function ask(text, yes){
@@ -497,6 +580,15 @@ async function startRound(){
   play();
 }
 function play(){
+  const ses = S.session;
+  if (!ses.rid){
+    // ronde gestart met een oudere versie van de pagina
+    ses.rid = Date.now();
+    S.rounds.unshift({ id:ses.rid, t0:ses.rid, t1:ses.rid, ms:0, a:0, n:ses.ids.length,
+      d:ses.ids.filter(x => ses.st[x].d).length, f:ses.ids.filter(x => ses.st[x].f === true).length,
+      th: ses.retry ? 'Foute woorden herhaald' : ses.th, mode:ses.mode, fin:false });
+    save();
+  }
   show('play');
   $('typebox').hidden = S.session.mode !== 'type';
   $('keys').innerHTML = S.session.mode === 'type'
@@ -534,6 +626,7 @@ function renderProgress(){
 function renderCard(){
   const ses = S.session, cur = ses.cur, c = CARDS[cur.id], toFr = cur.dir === 'nf';
   const card = $('card');
+  shownAt = Date.now();
   card.classList.add('noanim'); card.classList.remove('flipped');
   void card.offsetWidth;
   card.classList.remove('noanim');
@@ -641,6 +734,17 @@ function answer(ok){
     gs.w++; s.w++; s.s = 0;
     ses.queue.splice(Math.min(rnd(3,5), ses.queue.length), 0, id);
   }
+  // bijhouden voor het overzicht
+  const now = Date.now(), dt = Math.min(Math.max(now - (shownAt || now), 0), 90000);
+  gs.t = now; gs.l = ok ? 1 : 0;
+  const dk = dayKey(now), day = S.days[dk] = S.days[dk] || {ms:0, a:0, ok:0};
+  day.ms += dt; day.a++; if (ok) day.ok++;
+  const rd = S.rounds.find(r => r.id === ses.rid);
+  if (rd){
+    rd.t1 = now; rd.ms += dt; rd.a++;
+    rd.d = ses.ids.filter(x => ses.st[x].d).length;
+    rd.f = ses.ids.filter(x => ses.st[x].f === true).length;
+  }
   ses.cur = null;
   save();
   nextCard();
@@ -655,6 +759,7 @@ function finish(){
   S.last = { n, first, wrong, hard, dir: ses.dir, mode: ses.mode };
   S.hist.unshift({ d: Date.now(), n, f: first, th: ses.th, retry: ses.retry });
   S.hist = S.hist.slice(0, 12);
+  const rd = S.rounds.find(r => r.id === ses.rid); if (rd) rd.fin = true;
   S.session = null;
   save();
   renderEnd();
@@ -680,6 +785,93 @@ function renderEnd(){
   $('e-new').onclick = () => { renderStart(); show('start'); };
 }
 
+/* ---------- overzicht ---------- */
+let shownAt = 0;
+const DOW = ['zo','ma','di','wo','do','vr','za'];
+const pad2 = n => String(n).padStart(2, '0');
+function dayKey(t){ const d = new Date(t); return d.getFullYear() + '-' + pad2(d.getMonth()+1) + '-' + pad2(d.getDate()); }
+const keyDate = k => new Date(k + 'T12:00:00');
+function lastKeys(n){
+  const d = new Date(); d.setHours(12,0,0,0);
+  const out = [];
+  for (let i = 0; i < n; i++){ out.push(dayKey(d)); d.setDate(d.getDate()-1); }
+  return out.reverse();
+}
+function fmtDur(ms){
+  if (ms == null) return 'duur onbekend';
+  const m = Math.round(ms/60000);
+  if (ms > 0 && m < 1) return '< 1 min';
+  return m < 60 ? m + ' min' : Math.floor(m/60) + ' u ' + (m%60) + ' min';
+}
+function fmtDate(t, time){
+  const d = new Date(t);
+  let s = DOW[d.getDay()] + ' ' + d.getDate() + ' ' + d.toLocaleDateString('nl-BE', {month:'short'}).replace('.', '');
+  if (time) s += ', ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  return s;
+}
+function sumDays(keys){
+  return keys.reduce((o, k) => { const d = S.days[k]; if (d && d.a){ o.ms += d.ms; o.a += d.a; o.ok += d.ok; o.n++; } return o; }, {ms:0, a:0, ok:0, n:0});
+}
+function renderStats(){
+  show('stats');
+  // tegels
+  const today = sumDays([dayKey(Date.now())]), week = sumDays(lastKeys(7)), all = sumDays(Object.keys(S.days));
+  const tile = (k, o, extra) => `<div class="tile"><div class="k">${k}</div><div class="v">${fmtDur(o.ms)}</div><div class="s">${o.a} kaartje${o.a===1?'':'s'}${extra ? '<br>' + extra : ''}</div></div>`;
+  $('k-tiles').innerHTML = tile('Vandaag', today, '') +
+    tile('7 dagen', week, `${week.n} dag${week.n===1?'':'en'} geoefend`) +
+    tile('Totaal', all, all.a ? `${Math.round(100*all.ok/all.a)}% juist` : '');
+  // staafdiagram: minuten per dag
+  const ks = lastKeys(14), vals = ks.map(k => S.days[k] || {ms:0, a:0, ok:0});
+  const maxMin = Math.max(0, ...vals.map(v => v.ms/60000));
+  const top = Math.max(10, Math.ceil(maxMin/10)*10);
+  $('k-top').textContent = top + ' min';
+  $('k-bars').innerHTML = ks.map((k, i) => {
+    const m = vals[i].ms/60000, h = m ? Math.max(3, 100*m/top) + '%' : '2px';
+    return `<button type="button" class="b${m ? '' : ' zero'}" data-i="${i}" aria-label="${fmtDate(keyDate(k))}: ${fmtDur(vals[i].ms)}"><i style="height:${h}"></i></button>`;
+  }).join('');
+  $('k-days').innerHTML = ks.map((k, i) => `<span class="${i===13?'today':''}">${DOW[keyDate(k).getDay()]}</span>`).join('');
+  const readout = i => {
+    const v = vals[i];
+    $('k-read').innerHTML = `<b>${i===13 ? 'Vandaag' : fmtDate(keyDate(ks[i]))}</b> · ` +
+      (v.a ? `${fmtDur(v.ms)} · ${v.a} kaartje${v.a===1?'':'s'} · ${Math.round(100*v.ok/v.a)}% juist` : 'niet geoefend');
+    $('k-bars').querySelectorAll('.b').forEach(b => b.classList.toggle('sel', +b.dataset.i === i));
+  };
+  $('k-bars').querySelectorAll('.b').forEach(b => {
+    const i = +b.dataset.i;
+    b.addEventListener('mouseenter', () => readout(i));
+    b.addEventListener('focus', () => readout(i));
+    b.addEventListener('click', () => readout(i));
+  });
+  readout(13);
+  // oefenbeurten
+  const rs = S.rounds.filter(r => r.a || r.fin).slice(0, 40);
+  $('k-rounds').innerHTML = rs.length ? rs.map(r => {
+    const busy = S.session && S.session.rid === r.id;
+    const status = r.fin
+      ? `<span class="badge ok">Klaar</span>${r.f}/${r.n} in één keer juist (${Math.round(100*r.f/r.n)}%)`
+      : `<span class="badge ${busy ? 'busy' : 'stop'}">${busy ? 'Nog bezig' : 'Gestopt'}</span>${r.d} van ${r.n} gekend`;
+    return `<li><div class="r1"><b>${fmtDate(r.t0, true)}</b><span>${fmtDur(r.ms)}${r.a ? ' · ' + r.a + ' kaartjes' : ''}</span></div>
+      <div class="r2">${esc(r.th || '')}${r.mode === 'type' ? ' · intypen' : ''}</div><div class="r3">${status}</div></li>`;
+  }).join('') : '<li><p class="empty">Nog niets geoefend op dit toestel.</p></li>';
+  // moeilijkste woorden
+  const ratio = s => s.w / (s.r + s.w);
+  const hw = Object.entries(S.stats).filter(([id, s]) => s.w > 0 && CARDS[id])
+    .sort((a, b) => b[1].w - a[1].w || ratio(b[1]) - ratio(a[1])).slice(0, 15);
+  $('k-hard').innerHTML = hw.length ? hw.map(([id, s]) => {
+    const c = CARDS[id], last = s.l === 1 ? ' · laatst juist' : s.l === 0 ? ' · laatst fout' : '';
+    return `<li><span class="fr">${esc(c.fr)}</span><span class="nl">${esc(c.nl)}</span><span class="x">${s.w}× fout<small>${s.r}× juist${last}</small></span></li>`;
+  }).join('') : '<li><p class="empty">Nog geen foute woorden.</p></li>';
+  // per thema
+  $('k-themes').innerHTML = DATA.themes.map(t => {
+    const cs = DATA.cards.filter(c => c.th === t.id);
+    const known = cs.filter(c => { const s = S.stats[c.id]; return s && (s.l === 1 || (s.l === undefined && s.r > 0)); }).length;
+    const never = cs.filter(c => !S.stats[c.id]).length;
+    const sub = never === cs.length ? 'nog niet geoefend' : never ? `${never} nog nooit gezien` : 'alles al eens gezien';
+    return `<li><div class="t1"><span>${esc(t.label)}</span><b>${known} / ${cs.length}</b></div>
+      <div class="track"><i style="width:${100*known/cs.length}%"></i></div><div class="t2">${sub}</div></li>`;
+  }).join('');
+}
+
 /* ---------- knoppen en toetsen ---------- */
 $('b-start').onclick = startRound;
 $('b-resume').onclick = () => { if (S.session) play(); };
@@ -687,8 +879,10 @@ $('b-drop').onclick = async () => { if (await ask('Deze ronde wissen?', 'Wissen'
 $('b-stop').onclick = () => { save(); if (canSpeak) speechSynthesis.cancel(); renderStart(); show('start'); };
 $('b-reset').onclick = async () => {
   if (!(await ask('Alle voortgang, scores en de lopende ronde wissen?', 'Alles wissen'))) return;
-  S = Object.assign(load(), { session:null, stats:{}, hist:[], last:null }); save(); renderStart();
+  S = Object.assign(load(), { session:null, stats:{}, hist:[], last:null, rounds:[], days:{} }); save(); renderStart();
 };
+$('b-stats').onclick = renderStats;
+$('b-back').onclick = () => { renderStart(); show('start'); };
 $('card').addEventListener('click', flip);
 $('typebox').addEventListener('submit', e => { e.preventDefault(); if (phase === 'front') doCheck(); });
 'é è ê à â ç ô û î ï ë ù œ'.split(' ').forEach(ch => {
